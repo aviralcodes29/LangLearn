@@ -50,7 +50,8 @@ function showLogin() {
     sessionStorage.setItem("token", token);
     await showDashboard();
   });
-  view.replaceChildren(el("h2", {}, "Learn a few words every day"), form);
+  view.replaceChildren(el("h2", {}, "Learn a few words every day"), form,
+    el("p", {}, "Username: 3–30 letters, numbers or underscores. Password: at least 8 characters."));
 }
 
 async function showDashboard() {
@@ -58,7 +59,12 @@ async function showDashboard() {
   logout.hidden = false;
   view.replaceChildren(
     el("h2", {}, `${stats.streak}-day streak`),
-    el("p", {}, `Quizzes completed: ${stats.quizzes}`),
+    el("p", {}, `Level ${stats.level}, ${stats.xp} XP. Quizzes completed: ${stats.quizzes}`),
+    el("progress", { max: 100, value: stats.xp % 100, ariaLabel: "Progress to next level" }),
+    el("p", {}, stats.due
+      ? el("button", { onclick: run(() => showQuiz("review")) }, `Review ${Math.min(stats.due, 10)} words`)
+      : "No words to review right now."),
+    el("button", { onclick: run(showWords) }, "Add or edit my words"),
     el("div", { className: "list" }, ...lessons.map((l) =>
       el("button", { onclick: run(() => showLesson(l.id)) },
         el("span", {}, `${l.language}: ${l.title}`),
@@ -71,20 +77,60 @@ async function showLesson(id) {
   view.replaceChildren(
     el("h2", {}, `${lesson.language}: ${lesson.title}`),
     el("dl", {}, ...lesson.words.flatMap((w) => [el("dt", {}, w.term), el("dd", {}, w.meaning)])),
+    el("button", { onclick: () => showCards(lesson, 0, false) }, "Flashcards"), " ",
     el("button", { onclick: run(() => showQuiz(id)) }, "Start quiz"), " ",
     el("button", { onclick: run(showDashboard) }, "Back"));
 }
 
+async function showWords() {
+  const words = await api("/words");
+  const term = el("input", { placeholder: "New word", required: true, maxLength: 60 });
+  const meaning = el("input", { placeholder: "Meaning", required: true, maxLength: 60 });
+  const form = el("form", {}, term, meaning, el("button", {}, "Add word"));
+  form.onsubmit = run(async () => {
+    await api("/words", { term: term.value, meaning: meaning.value });
+    await showWords();
+  });
+  view.replaceChildren(el("h2", {}, "My words"), form,
+    el("ul", {}, ...words.map((w) => el("li", {}, `${w.term}: ${w.meaning} `,
+      el("button", { onclick: run(async () => {
+        await api("/words/delete", { term: w.term });
+        await showWords();
+      }) }, "Delete")))),
+    el("button", { onclick: run(showDashboard) }, "Back"));
+}
+
+function speak(text, language) {
+  if (!window.speechSynthesis) return;
+  const voice = new SpeechSynthesisUtterance(text);
+  const code = { French: "fr-FR", Spanish: "es-ES" }[language];
+  if (code) voice.lang = code;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(voice);
+}
+
+function showCards(lesson, i, flipped) {
+  const word = lesson.words[i];
+  view.replaceChildren(
+    el("p", {}, `Card ${i + 1} of ${lesson.words.length}`),
+    el("button", { className: "card", onclick: () => showCards(lesson, i, !flipped) },
+      flipped ? word.meaning : word.term),
+    el("button", { onclick: () => speak(word.term, lesson.language) }, "Listen"), " ",
+    el("button", { onclick: () => showCards(lesson, (i + 1) % lesson.words.length, false) }, "Next card"), " ",
+    el("button", { onclick: run(showDashboard) }, "Done"));
+}
+
 async function showQuiz(id) {
-  const questions = await api(`/lessons/${id}/quiz`);
+  const path = id === "review" ? "/review" : `/lessons/${id}`;
+  const questions = await api(id === "review" ? path : `${path}/quiz`);
   const form = el("form", {}, ...questions.map((q, i) =>
     el("fieldset", {}, el("legend", {}, q.term), ...q.options.map((o) =>
       el("label", {}, el("input", { type: "radio", name: `q${i}`, value: o, required: true }), o)))),
     el("button", {}, "Check answers"));
   form.onsubmit = run(async () => {
     const chosen = new FormData(form);
-    const answers = Object.fromEntries(questions.map((q, i) => [q.term, chosen.get(`q${i}`)]));
-    const result = await api(`/lessons/${id}/submit`, { answers });
+    const answers = Object.fromEntries(questions.map((q, i) => [q.key, chosen.get(`q${i}`)]));
+    const result = await api(id === "review" ? path : `${path}/submit`, { answers });
     view.replaceChildren(
       el("h2", {}, `You scored ${result.score} of ${result.total}`),
       el("ul", {}, ...result.wrong.map((w) => el("li", {}, `${w.term} means ${w.meaning}`))),

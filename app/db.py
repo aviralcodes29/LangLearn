@@ -24,6 +24,13 @@ def init():
       id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
       lesson_id TEXT NOT NULL, score INTEGER NOT NULL, total INTEGER NOT NULL,
       day TEXT NOT NULL DEFAULT (date('now')));
+    CREATE TABLE IF NOT EXISTS progress(
+      user_id INTEGER NOT NULL REFERENCES users(id), lesson_id TEXT NOT NULL,
+      term TEXT NOT NULL, box INTEGER NOT NULL, due TEXT NOT NULL,
+      PRIMARY KEY(user_id, lesson_id, term));
+    CREATE TABLE IF NOT EXISTS words(
+      user_id INTEGER NOT NULL REFERENCES users(id), term TEXT NOT NULL,
+      meaning TEXT NOT NULL, PRIMARY KEY(user_id, term));
     """)
     con.commit()
     con.close()

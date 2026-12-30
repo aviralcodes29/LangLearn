@@ -1,13 +1,100 @@
-:root{--bg:#f3f6fb;--ink:#152347;--card:#fff;--blue:#2747c7;--mark:#ffd84d;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#101830;--ink:#e8edfb;--card:#1b2647;--blue:#8da4ff;--mark:#8a6d00;color-scheme:dark}}
-body{margin:0 auto;max-width:42rem;padding:1rem;font:1rem/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--mark)}
-button,input{font:inherit;padding:.6rem 1rem;border:2px solid var(--blue);border-radius:6px;background:var(--card);color:var(--ink)}
-button{cursor:pointer}
-input{display:block;width:100%;box-sizing:border-box;margin-bottom:.75rem}
-.list button{display:flex;justify-content:space-between;width:100%;margin:.5rem 0;text-align:left}
-fieldset{border:0;background:var(--card);margin:0 0 1rem;border-radius:6px}
-legend{font-size:1.4rem;font-weight:700;padding-top:1rem}
-label{display:block}label input{display:inline;width:auto;margin-right:.5rem}
-dt{font-size:1.6rem;font-weight:700;color:var(--blue)}dd{margin:0 0 .75rem}
-#message{font-weight:600}
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap");
+
+:root {
+  --bg: #eef4f2; --ink: #12312f; --card: #ffffff; --line: #bfd3ce;
+  --accent: #0b6e66; --on-accent: #ffffff; --mark: #ffc53d; --soft: #dcebe7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1f1e; --ink: #e6f2ef; --card: #17302e; --line: #33514d;
+    --accent: #5fd0c2; --on-accent: #08201d; --mark: #ffc53d; --soft: #21403c;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 4rem;
+  background: var(--bg); color: var(--ink);
+  font: 1.05rem/1.6 "Bricolage Grotesque", system-ui, sans-serif;
+}
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: .75rem; border-bottom: 3px solid var(--line);
+}
+h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+h2 { margin: 1.5rem 0 .75rem; font-size: 2rem; line-height: 1.15; font-weight: 800; }
+
+button, input { font: inherit; color: var(--ink); border-radius: 12px; }
+button {
+  min-height: 2.75rem; margin: .25rem 0; padding: .55rem 1.1rem; cursor: pointer;
+  background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px;
+  font-weight: 600;
+}
+button:hover { border-color: var(--accent); }
+button:active { transform: translateY(2px); border-bottom-width: 2px; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+
+input:not([type="radio"]) {
+  display: block; width: 100%; margin-bottom: .75rem; padding: .75rem 1rem;
+  background: var(--card); border: 2px solid var(--line);
+}
+form > button:first-of-type {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+}
+
+/* Lesson list */
+.list button {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  width: 100%; margin: .6rem 0; padding: 1rem 1.25rem; text-align: left;
+}
+.list span:last-child {
+  flex-shrink: 0; padding: .1rem .7rem; border-radius: 99px;
+  background: var(--soft); font-size: .85rem;
+}
+
+progress {
+  appearance: none; width: 100%; height: .9rem; border: 0;
+  border-radius: 99px; overflow: hidden; background: var(--soft);
+}
+progress::-webkit-progress-bar { background: var(--soft); }
+progress::-webkit-progress-value { background: var(--mark); }
+progress::-moz-progress-bar { background: var(--mark); }
+
+/* Flashcard */
+.card {
+  display: block; width: 100%; min-height: 14rem; margin: 0 0 1rem;
+  font-size: 2.5rem; font-weight: 800; border-top: 10px solid var(--mark);
+  overflow-wrap: anywhere;
+}
+
+/* Word list in a lesson */
+dl { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 12px; padding: .25rem 1rem; }
+dt, dd { margin: 0; padding: .7rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+dt { font-weight: 800; }
+dt:last-of-type, dd:last-of-type { border-bottom: 0; }
+
+/* Quiz */
+fieldset { border: 0; margin: 0 0 1.75rem; padding: 0; }
+legend { font-size: 1.75rem; font-weight: 800; margin-bottom: .5rem; }
+label {
+  display: flex; align-items: center; gap: .75rem; margin: .5rem 0; padding: .7rem 1rem;
+  background: var(--card); border: 2px solid var(--line); border-radius: 12px; cursor: pointer;
+}
+label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+
+/* Results and My words */
+ul { padding: 0; list-style: none; }
+li {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  margin: .5rem 0; padding: .5rem 1rem; background: var(--card);
+  border-radius: 12px; overflow-wrap: anywhere;
+}
+
+#message:not(:empty) {
+  position: fixed; left: 1rem; right: 1rem; bottom: 1rem; max-width: 38rem;
+  margin: 0 auto; padding: .8rem 1rem; border-radius: 12px;
+  background: var(--mark); color: #2b1d00; font-weight: 600;
+}
